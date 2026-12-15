@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Concrete levelling Takt planner</title>
-<meta name="claude:search" content="A Takt planning and Last Planner tracking app for slab casting and concrete levelling on a multi-storey car park. Users set start and end dates per pour zone, reorder the casting sequence by drag and drop or by clicking zones on the floor plan, and track each work step. It shows a location-time Takt chart, a flowline, a lookahead, a constraint log and weekly PPC, in a concrete-grey and safety-yellow site style.">
+<meta name="claude:search" content="A Takt planning and Last Planner tracking app, with a how-to tab of planning and tracking flow charts, for slab casting and concrete levelling on a multi-storey car park. Users set start and end dates per pour zone, reorder the casting sequence by drag and drop or by clicking zones on the floor plan, and track each work step. It shows a location-time Takt chart, a flowline, a lookahead, a constraint log and weekly PPC, in a concrete-grey and safety-yellow site style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -192,6 +192,14 @@ th{font-size:12.5px;color:var(--mute);font-weight:600;background:var(--sunk);pos
 .stbl input,.stbl select{height:34px;border:1px solid var(--rule);border-radius:6px;padding:0 6px;background:var(--panel);width:100%}
 .stbl input[type=color]{padding:2px;width:44px}
 .stbl input[type=number]{width:70px}
+.gtwo{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.gtwo svg{margin:auto}@media(min-width:1500px){.gtwo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gc{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.gc p{margin:6px 0 8px;font-size:14.5px}
+.gh{display:flex;align-items:center;gap:10px}.gh h4{margin:0;font-family:var(--cond);font-size:19px}
+.gh b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sig);color:#1E2326;display:grid;place-items:center;font-family:var(--cond)}
+.gn{cursor:pointer}.gn:hover rect:first-child{filter:brightness(.96)}
+a:focus-visible .gn rect{outline:3px solid var(--blue)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:60;font-weight:600;display:none;max-width:90vw}
 .modal{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.4);display:none;place-items:center;padding:16px}
 .modal .card{width:min(560px,100%);max-height:90vh;overflow:auto}
@@ -213,7 +221,7 @@ th{font-size:12.5px;color:var(--mute);font-weight:600;background:var(--sunk);pos
   </div>
  </div>
  <nav id="nav">
-  <a href="#overview">Overview</a><a href="#zones">Zones &amp; sequence</a><a href="#takt">Takt plan</a><a href="#flowline">Flowline</a><a href="#lps">Last Planner</a><a href="#setup">Setup &amp; data</a>
+  <a href="#overview">Overview</a><a href="#zones">Zones &amp; sequence</a><a href="#takt">Takt plan</a><a href="#flowline">Flowline</a><a href="#lps">Last Planner</a><a href="#setup">Setup &amp; data</a><a href="#guide">How to use</a>
  </nav>
 </header>
 <main id="view"><p class="note">Loading the plan…</p></main>
@@ -328,11 +336,11 @@ let VIEW='overview',UI={lvl:'7',zlvl:'all',zq:'',zst:'all',tlvl:'all',tzoom:26,t
 try{Object.assign(UI,JSON.parse(localStorage.getItem(KEY+'.ui')||'{}'));UI.mapMode='view';UI.pick=[]}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify(UI))}catch(e){}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
-function route(){const h=(location.hash||'#overview').slice(1);VIEW=['overview','zones','takt','flowline','lps','setup'].includes(h)?h:'overview';$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+VIEW));render()}
+function route(){const h=(location.hash||'#overview').slice(1);VIEW=['overview','zones','takt','flowline','lps','setup','guide'].includes(h)?h:'overview';$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+VIEW));render()}
 function render(){
  $('#ttl').textContent='Concrete levelling Takt planner';$('#subttl').textContent=S.project.name;$('#dd').value=d2iso(DD());
  const v=$('#view');
- ({overview:vOverview,zones:vZones,takt:vTakt,flowline:vFlow,lps:vLPS,setup:vSetup})[VIEW](v);
+ ({overview:vOverview,zones:vZones,takt:vTakt,flowline:vFlow,lps:vLPS,setup:vSetup,guide:vGuide})[VIEW](v);
  if(DRAWER)openZone(DRAWER,true);saveUI();
 }
 const levelsOf=()=>[...new Set(S.zones.map(z=>z.level))];
@@ -610,7 +618,7 @@ function vSetup(v){
   <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Save, share &amp; exchange</h3>
    <p class="note" style="margin-top:0">Everything is saved in this browser automatically. Back up regularly or move it to another PC with the files below.</p>
    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" data-act="xlsxOut">Export Excel</button><button class="btn" data-act="xlsxIn">Import Excel</button><button class="btn" data-act="jsonOut">Download backup (.json)</button><button class="btn" data-act="jsonIn">Restore backup</button><button class="btn" data-act="jsonCopy">Copy backup to clipboard</button><button class="btn" data-act="print">Print view</button></div>
-   <p class="note">Excel export has a Schedule sheet (sequence, planned and actual dates, step status), plus Constraints and Weekly plan. Edit Seq, dates or step status (0 / 0.5 / 1) in Excel and import it back to update the app.</p>
+   <p class="note">The Excel file is colour coded: yellow cells are for you to fill in (with drop-down lists), grey cells are calculated. It opens with a Read me sheet. Edit the sequence, dates, step status, constraints and weekly plan in Excel, then import it back.</p>
    <div class="dsec"><h4>Reset</h4><button class="btn danger" data-act="reset">Start again from the default plan</button></div></section>
  </div>`;
  $('#pf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);snap();Object.assign(S.project,{name:f.get('name'),start:f.get('start')||S.project.start,takt:Math.max(1,+f.get('takt')||1),lvlLag:Math.max(0,+f.get('lvlLag')||0),dd:f.get('dd')||'',wd:f.getAll('wd').map(Number),hol:String(f.get('hol')).split(/[\s,;]+/).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x))});if(!S.project.wd.length)S.project.wd=[1,2,3,4,5];commit('Takt and calendar applied')};
@@ -621,6 +629,68 @@ function vSetup(v){
  v.querySelector('.stbl').addEventListener('change',e=>{const t=e.target;if(!t.dataset.sf)return;const [i,f]=t.dataset.sf.split('|');snap();S.steps[+i][f]=['off','dur'].includes(f)?Math.max(f==='dur'?1:0,+t.value||0):t.value;commit()});
 }
 function stepPreview(){const W=26;return `<div class="note" style="margin-bottom:4px">One zone, day by day:</div><div style="position:relative;height:${S.steps.length*16+22}px;width:${TL*W+90}px;max-width:100%">${[...Array(TL)].map((_,d)=>`<span style="position:absolute;left:${90+d*W}px;top:0;font-size:11px;color:var(--mute)">D${d+1}</span>`).join('')}${S.steps.map((p,j)=>`<span style="position:absolute;left:0;top:${18+j*16}px;font-size:11px;width:86px;overflow:hidden;white-space:nowrap">${esc(p.code)}</span><span style="position:absolute;left:${90+p.off*W}px;top:${18+j*16}px;width:${p.dur*W-2}px;height:13px;background:${p.color};border-radius:2px"></span>`).join('')}</div>`}
+
+/* ---------- How to use ---------- */
+function vGuide(v){
+ const PL=[['Set takt & calendar','First start date, takt days, work days, holidays','setup'],['Define locations','Levels and the pours in each sector','setup'],['Set the work steps','Steps in each zone with offset and duration','setup'],['Set the casting sequence','Click zones on the map in order, or drag ⠿ and ▲ ▼ in Zones','overview'],['Fix key dates','Type dates only where fixed; the rest follow the takt','zones'],['Review the flow','Takt plan and Flowline: steady wagons, no stacking or gaps','takt']];
+ const W=760,bx=30,bw=460,bh=58,gap=30;let y=20,g='';const cy=[];
+ const node=(i,t,s,h,yy,fill)=>`<a href="#${h}"><g class="gn"><rect x="${bx}" y="${yy}" width="${bw}" height="${bh}" rx="10" style="fill:${fill||'var(--panel)'};stroke:var(--ink);stroke-width:1.5"/><circle cx="${bx+30}" cy="${yy+bh/2}" r="16" style="fill:var(--sig);stroke:#1E2326"/><text x="${bx+30}" y="${yy+bh/2+6}" text-anchor="middle" style="font:700 17px var(--cond);fill:#1E2326">${i}</text><text x="${bx+58}" y="${yy+24}" style="font:700 17px Barlow,Arial;fill:var(--ink)">${esc(t)}</text><text x="${bx+58}" y="${yy+44}" style="font:13px Barlow,Arial;fill:var(--mute)">${esc(s)}</text></g></a>`;
+ const arr=(y1,y2,x=bx+bw/2)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2-3}" style="stroke:var(--ink);stroke-width:2" marker-end="url(#ah)"/>`;
+ PL.forEach((p,i)=>{g+=node(i+1,p[0],p[1],p[2],y);cy.push(y);if(i<PL.length)g+=arr(y+bh,y+bh+gap);y+=bh+gap});
+ const dx=bx+bw/2,dy=y+44;g+=`<polygon points="${dx},${y} ${dx+120},${dy} ${dx},${dy+44} ${dx-120},${dy}" style="fill:color-mix(in srgb,var(--due) 22%,var(--panel));stroke:var(--due);stroke-width:2"/><text x="${dx}" y="${dy+6}" text-anchor="middle" style="font:700 16px Barlow,Arial;fill:var(--ink)">Plan workable?</text>`;
+ const rx=bx+bw+70,y4=cy[3]+bh/2;
+ g+=`<path d="M${dx+120},${dy} H${rx} V${y4} H${bx+bw+3}" style="fill:none;stroke:var(--late);stroke-width:2;stroke-dasharray:6 4" marker-end="url(#ahr)"/><text x="${rx+8}" y="${(dy+y4)/2-8}" style="font:700 14px Barlow,Arial;fill:var(--late)">No:</text><text x="${rx+8}" y="${(dy+y4)/2+10}" style="font:13px Barlow,Arial;fill:var(--mute)">change sequence,</text><text x="${rx+8}" y="${(dy+y4)/2+27}" style="font:13px Barlow,Arial;fill:var(--mute)">takt or fixed dates</text>`;
+ y=dy+44;g+=arr(y,y+gap)+`<text x="${dx+8}" y="${y+20}" style="font:700 14px Barlow,Arial;fill:var(--done)">Yes</text>`;y+=gap;
+ g+=node(7,'Lock the baseline','Clear sample progress, then export Excel as baseline','setup',y,'color-mix(in srgb,var(--done) 14%,var(--panel))');y+=bh+20;
+ const defs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--late)"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--mute)"/></marker></defs>`;
+ const planSvg=`<svg viewBox="0 0 ${W} ${y}" role="img" aria-label="Planning flow chart" style="width:100%;max-width:${W}px;display:block">${defs}${g}</svg>`;
+ /* tracking cycle */
+ const TR=[['Import last update','Load last week\'s saved Excel as the baseline','setup','app'],['Update status','Same file, yellow cells: step status, actual dates','','xl'],['Log constraints','Constraints sheet: what, owner, need-by date','','xl'],['Import updated Excel','Setup → Import Excel: the app now shows the latest status','setup','app'],['Review & make ready','Overview, Takt plan, Lookahead: behind, blocked','lps','rev'],['Commit, measure, export','Weekly plan & PPC, then Export Excel as this week\'s update','lps','app']];
+ const CW=760,CH=560,cx=CW/2,cyy=CH/2,ex=270,ey=200,nw=246,nh=72,n=TR.length;
+ const col={app:'var(--done)',xl:'var(--sig)',rev:'var(--wip)'};
+ const pts=TR.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+ex*Math.cos(a),cyy+ey*Math.sin(a)]});
+ let c=`<ellipse cx="${cx}" cy="${cyy}" rx="${ex}" ry="${ey}" style="fill:none;stroke:var(--rule);stroke-width:14"/>`;
+ pts.forEach((p,i)=>{const q=pts[(i+1)%n],a1=-Math.PI/2+(i+.32)*2*Math.PI/n,a2=-Math.PI/2+(i+.68)*2*Math.PI/n;
+  c+=`<path d="M${cx+ex*Math.cos(a1)},${cyy+ey*Math.sin(a1)} A${ex},${ey} 0 0 1 ${cx+ex*Math.cos(a2)},${cyy+ey*Math.sin(a2)}" style="fill:none;stroke:var(--ink);stroke-width:2.5" marker-end="url(#ah)"/>`});
+ pts.forEach(([x,yy],i)=>{const t=TR[i],X=x-nw/2,Y=yy-nh/2,words=t[1].split(' ');let l1='',l2='';words.forEach(w=>{if((l1+' '+w).length<=31&&!l2)l1=(l1?l1+' ':'')+w;else l2=(l2?l2+' ':'')+w});
+  const body=`<rect x="${X}" y="${Y}" width="${nw}" height="${nh}" rx="10" style="fill:var(--panel);stroke:${col[t[3]]};stroke-width:3"/><rect x="${X}" y="${Y}" width="8" height="${nh}" rx="3" style="fill:${col[t[3]]}"/><text x="${X+18}" y="${Y+22}" style="font:700 16px Barlow,Arial;fill:var(--ink)">${i+1}. ${esc(t[0])}</text><text x="${X+18}" y="${Y+42}" style="font:12.5px Barlow,Arial;fill:var(--mute)">${esc(l1)}</text><text x="${X+18}" y="${Y+58}" style="font:12.5px Barlow,Arial;fill:var(--mute)">${esc(l2)}</text>`;
+  c+=t[2]?`<a href="#${t[2]}"><g class="gn">${body}</g></a>`:body});
+ c+=`<text x="${cx}" y="${cyy-14}" text-anchor="middle" style="font:700 26px var(--cond);fill:var(--ink)">Weekly tracking cycle</text><text x="${cx}" y="${cyy+10}" text-anchor="middle" style="font:14px Barlow,Arial;fill:var(--mute)">Each export is the next</text><text x="${cx}" y="${cyy+28}" text-anchor="middle" style="font:14px Barlow,Arial;fill:var(--mute)">update's baseline.</text>`;
+ const trackSvg=`<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Tracking cycle flow chart" style="width:100%;max-width:${CW}px;display:block;margin:auto">${defs}${c}</svg>`;
+ const card=(n,t,where,body)=>`<div class="gc"><div class="gh"><b>${n}</b><h4>${t}</h4></div><p>${body}</p><div class="note">Where: ${where}</div></div>`;
+ v.innerHTML=`<div class="bar"><h2>How to plan and track</h2><span class="note">Click a box in a chart to open that tab.</span></div>
+ <div class="gtwo">
+  <section class="card"><h3 style="font-size:24px;margin-bottom:4px">A. Planning: build the takt plan once</h3><p class="note" style="margin-top:0">Do this before the first pour of the stage, and again only when the sequence or takt changes.</p>${planSvg}</section>
+  <section class="card"><h3 style="font-size:24px;margin-bottom:4px">B. Tracking: keep the app up to date with Excel</h3><p class="note" style="margin-top:0">Each update starts from the last saved Excel and ends by saving a new one. Repeat weekly (or daily for step status).</p>${trackSvg}
+   <div class="legend"><span><i class="dot" style="background:var(--done)"></i>In the app (planner)</span><span><i class="dot" style="background:var(--sig)"></i>In Excel (site team, yellow cells)</span><span><i class="dot" style="background:var(--wip)"></i>Review and Last Planner meeting</span></div></section>
+ </div>
+ <h3 style="font-size:24px;margin:22px 0 10px">Planning steps in detail</h3>
+ <div class="gg">
+  ${card(1,'Set takt & calendar','Setup & data → Takt & calendar','Enter the date the first zone starts and the takt time, which is the number of work days between the starts of two zones in a row. Tick the working days and list public holidays so dates skip them. Leave the data date blank to use today.')}
+  ${card(2,'Define locations','Setup & data → Locations','List the levels (7, 8, 9, 10) and each sector with its number of pours, e.g. A1:4. Regenerate keeps any progress already entered.')}
+  ${card(3,'Set the work steps','Setup & data → Work steps','Each zone runs the same train of steps (mesh & rebar, MEP, pour, levelling, touch-up, curing, power float, final touch-up). Offset is the work day the step starts in the zone; duration is how many days it takes. The chart under the table shows one zone day by day.')}
+  ${card(4,'Set the casting sequence','Overview map, or Zones & sequence','On the Overview press <b>Set sequence by clicking zones</b> and click the zones in pour order, then Apply (tick “all levels” to repeat it on every floor). Or drag the ⠿ handle, use ▲ ▼, or type the position number in the Zones tab.')}
+  ${card(5,'Fix key dates','Zones & sequence','Grey dashed dates come from the takt. Type a start or end date only where it is fixed by something real, such as a pump booking or a handover. Fixed dates turn blue; later zones follow on from a fixed start. Press × to go back to the calculated date.')}
+  ${card(6,'Review the flow','Takt plan, Flowline','In the Takt plan the coloured wagons should step down evenly. In the Flowline the lines should run parallel. If lines bunch, cross or leave long gaps, change the sequence, the takt time or the fixed dates and check again.')}
+  ${card(7,'Lock the baseline','Setup & data','Press <b>Clear sample progress</b>, then <b>Export Excel</b> and keep that file as the baseline. Download a backup (.json) too.')}
+ </div>
+ <h3 style="font-size:24px;margin:22px 0 10px">Tracking cycle in detail</h3>
+ <div class="gg">
+  ${card(1,'Import last update','Setup & data → Import Excel','Start every update by importing the Excel saved at the end of the previous update. It is the baseline: the app then shows exactly the last recorded status, sequence, constraints and commitments, even on another PC or browser.')}
+  ${card(2,'Update status','Excel → Schedule sheet','In that same file, fill in only the yellow cells: pick To do / Doing / Done for each step, type actual start and finish dates and add notes. Grey cells are calculated, so leave them. Change Seq or a planned date only if the sequence or a date really changes.')}
+  ${card(3,'Log constraints','Excel → Constraints sheet','For anything that will stop the next zones (rebar not delivered, pump not booked, inspection pending) add a row: zone, category, what must be cleared, owner, need-by date. Set Status to Closed when it is cleared.')}
+  ${card(4,'Import updated Excel','Setup & data → Import Excel','Import the updated file. Status, actual dates, sequence, constraints and weekly commitments all update, and the plan dates recalculate. Check the message at the bottom of the screen for how many zones were updated.')}
+  ${card(5,'Review & make ready','Overview, Takt plan, Last Planner → Lookahead','In the weekly meeting look at zones behind plan (red), zones that should have started (amber) and the lookahead. Clear the purple constraints before their zones come due.')}
+  ${card(6,'Commit, measure, export','Last Planner → Weekly work plan, PPC; Setup & data → Export Excel','Commit only ready work for the coming week and mark last week\'s commitments Done or Not done with a reason. Then Export Excel and save it with the date in its name, e.g. “Takt update 2026-12-15.xlsx”. That file is the baseline for the next update.')}
+ </div>
+ <section class="card" style="margin-top:18px"><h3 style="font-size:20px;margin-bottom:8px">Rules that keep the data clean</h3>
+  <ul style="margin:0;padding-left:20px;line-height:1.7">
+   <li>Keep one master copy of the app with one planner. Site teams update Excel, not their own copies of the app.</li>
+   <li>Every update starts by importing the latest saved update file and ends by exporting a new one. Never start from an older file.</li><li>Keep the dated update files in one folder (e.g. the project folder) so the history of each week is kept.</li>
+   <li>Don't rename sheets or the column headings in Excel. Add rows only in the Constraints and Weekly plan sheets.</li>
+   <li>The app saves in the browser it is opened in. Download a backup (.json) every week, and before changing PC or browser.</li>
+  </ul></section>`;
+}
 
 /* ---------- Zone drawer ---------- */
 let DRAWER=null;
@@ -654,29 +724,155 @@ async function download(name,blob){const ns=await dlns();if(ns){try{await ns.sav
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Downloading '+name+'. If nothing appears here, use Copy backup instead.')}
 let XL=null;function needXLSX(){return XL||(XL=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{XL=null;rej(new Error('Excel library could not load (needs internet)'))};document.head.appendChild(s)}))}
 const stamp=()=>d2iso(todayD());
-async function xlsxOut(){try{const X=await needXLSX();const wb=X.utils.book_new();
- const sch=S.zones.map((z,i)=>{const c=SCH[z.id],r={Seq:i+1,Zone:zName(z),Level:z.level,Deck:deck(z),Sector:z.sector,Pour:z.pour,'Area m2':z.area||'','Planned start':d2iso(c.s),'Planned end':d2iso(c.e),'Start type':z.ps?'Fixed':'Calculated','End type':z.pe?'Fixed':'Calculated','Work days':wdCount(c.s,c.e),Status:ST_LABEL[zState(z)],'% done':Math.round(c.pct*100),'Actual start':z.as||'','Actual finish':z.ae||'','Var (wd)':c.var??'',Note:z.note||''};S.steps.forEach(p=>r[p.code]=(z.st[p.id]||0)/2);return r});
- const ws=X.utils.json_to_sheet(sch);ws['!cols']=Object.keys(sch[0]).map(k=>({wch:Math.max(6,k.length+2,k==='Zone'?12:0,k.includes('date')||k.includes('Planned')||k.includes('Actual')?12:0)}));X.utils.book_append_sheet(wb,ws,'Schedule');
- X.utils.book_append_sheet(wb,X.utils.json_to_sheet(S.steps.map(p=>({Code:p.code,Step:p.name,'Offset (wd)':p.off,'Duration (wd)':p.dur,Colour:p.color}))),'Steps');
- X.utils.book_append_sheet(wb,X.utils.json_to_sheet(S.cons.length?S.cons.map(c=>({Zone:zById(c.zid)?zName(zById(c.zid)):'General',Category:c.cat,Constraint:c.desc,Owner:c.owner,'Need by':c.due,Status:c.status,Closed:c.closed})):[{Zone:''}]),'Constraints');
- const w=[];Object.entries(S.wwp).sort().forEach(([k,l])=>l.forEach(x=>w.push({Week:k,Zone:zById(x.zid)?zName(zById(x.zid)):'',Who:x.owner,Outcome:x.st==='c'?'Done':x.st==='n'?'Not done':'',Reason:x.rnc})));
- X.utils.book_append_sheet(wb,X.utils.json_to_sheet(w.length?w:[{Week:''}]),'Weekly plan');
- X.utils.book_append_sheet(wb,X.utils.json_to_sheet([{Item:'Project',Value:S.project.name},{Item:'First start',Value:S.project.start},{Item:'Takt (wd)',Value:S.project.takt},{Item:'Level lag (wd)',Value:S.project.lvlLag},{Item:'Data date',Value:d2iso(DD())},{Item:'Exported',Value:stamp()}]),'Project');
- const out=X.write(wb,{bookType:'xlsx',type:'array'});download('Takt plan concrete levelling '+stamp()+'.xlsx',new Blob([out],{type:'application/octet-stream'}))}catch(e){toast(e.message)}}
-async function xlsxIn(file){try{const X=await needXLSX();const wb=X.read(await file.arrayBuffer(),{cellDates:false});const ws=wb.Sheets.Schedule||wb.Sheets[wb.SheetNames[0]];const rows=X.utils.sheet_to_json(ws,{raw:false,dateNF:'yyyy-mm-dd'});
- const toIso=v=>{if(v==null||v==='')return null;const s=String(v).trim();if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(0,10);if(/^\d+(\.\d+)?$/.test(s)&&+s>30000)return d2iso(Math.round(+s)-25569);const m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return `${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`}const d=new Date(s);return isNaN(d)?null:d2iso(Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5))};
- if(!rows.length||!('Zone' in rows[0]||'Level' in rows[0]))throw new Error('No Schedule sheet with Zone or Level columns found');
+let EX=null;function needExcelJS(){return EX||(EX=new Promise((res,rej)=>{if(window.ExcelJS)return res(window.ExcelJS);const srcs=['https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js','https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'];
+ const tryN=i=>{if(i>=srcs.length){EX=null;return rej(new Error('Excel library could not load (needs internet)'))}const s=document.createElement('script');s.src=srcs[i];s.onload=()=>window.ExcelJS?res(window.ExcelJS):tryN(i+1);s.onerror=()=>tryN(i+1);document.head.appendChild(s)};tryN(0)}))}
+const XC={ink:'FF1E2326',yel:'FFF2C230',inp:'FFFFF7D6',calc:'FFEFEFEF',calcH:'FF5E666A',calcF:'FF595959',fixF:'FFDCE9FF',fixT:'FF1F5FBF',
+ okF:'FFC6EFCE',okT:'FF006100',wipF:'FFDDEBF7',wipT:'FF1F4E79',badF:'FFFFC7CE',badT:'FF9C0006',dueF:'FFFFE4B5',dueT:'FF8A4B00',conF:'FFEADCF8',conT:'FF5B2E9E',line:'FFD7D3CB',white:'FFFFFFFF'};
+const xfill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+const cfill=c=>({type:'pattern',pattern:'solid',bgColor:{argb:c}});
+const thin={style:'thin',color:{argb:XC.line}};const box={top:thin,left:thin,bottom:thin,right:thin};
+const xd=d=>d==null?null:new Date(d*864e5);
+const DFMT='ddd dd-mmm-yy';
+const STEPV=['To do','Doing','Done'];
+function xHead(ws,cols,r0){ // cols: [{h,w,input,group,note,fmt}]
+ ws.columns=cols.map(c=>({key:c.h,width:c.w}));
+ const groups=[];cols.forEach((c,i)=>{const g=groups[groups.length-1];if(g&&g.n===c.group)g.e=i;else groups.push({n:c.group,s:i,e:i,input:c.input})});
+ const gr=ws.getRow(r0);gr.height=22;
+ groups.forEach(g=>{if(g.e>g.s)ws.mergeCells(r0,g.s+1,r0,g.e+1);const c=ws.getCell(r0,g.s+1);c.value=g.n;c.font={bold:true,color:{argb:g.input?XC.ink:XC.white},size:11};c.fill=xfill(g.input?XC.yel:XC.calcH);c.alignment={vertical:'middle',horizontal:'center'};c.border=box});
+ const hr=ws.getRow(r0+1);hr.height=34;
+ cols.forEach((c,i)=>{const x=hr.getCell(i+1);x.value=c.h;x.font={bold:true,color:{argb:c.input?XC.ink:XC.white}};x.fill=xfill(c.input?'FFFBE08A':'FF80888C');x.alignment={vertical:'middle',horizontal:'center',wrapText:true};x.border=box;if(c.note)x.note={texts:[{text:c.note}],margins:{insetmode:'auto'}}});
+}
+function xRow(ws,r,cols,vals){const row=ws.getRow(r);cols.forEach((c,i)=>{const x=row.getCell(i+1);x.value=vals[i]??null;x.border=box;
+ if(c.input){x.fill=xfill(XC.inp);x.font={color:{argb:XC.ink}};x.protection={locked:false}}else{x.fill=xfill(XC.calc);x.font={color:{argb:XC.calcF},italic:!c.key}}
+ if(c.fmt)x.numFmt=c.fmt;x.alignment={vertical:'middle',horizontal:c.align||'left',wrapText:!!c.wrap};
+ if(c.list)x.dataValidation={type:'list',allowBlank:true,formulae:[c.list],showErrorMessage:true,errorStyle:'stop',errorTitle:'Pick from the list',error:'Choose one of the values in the drop-down list.',showInputMessage:!!c.tip,promptTitle:c.h,prompt:c.tip||''};
+ else if(c.date)x.dataValidation={type:'date',operator:'greaterThan',allowBlank:true,formulae:[new Date(Date.UTC(2000,0,1))],showErrorMessage:true,errorTitle:'Date needed',error:'Type a date, for example 15-Dec-26.',showInputMessage:!!c.tip,promptTitle:c.h,prompt:c.tip||''};
+ else if(c.tip&&c.input)x.dataValidation={type:'any',showInputMessage:true,promptTitle:c.h,prompt:c.tip}});return row}
+const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+async function xlsxOut(){try{const E=await needExcelJS();const wb=new E.Workbook();wb.creator='Concrete levelling Takt planner';wb.created=new Date();
+ const dd=DD(),N=S.zones.length,R0=4,D0=R0+2,DL=D0+N-1;
+ /* ---- Read me ---- */
+ const rm=wb.addWorksheet('Read me',{properties:{tabColor:{argb:XC.yel}},views:[{showGridLines:false}]});
+ rm.columns=[{width:3},{width:26},{width:62},{width:26}];
+ rm.getCell('B2').value='Concrete levelling Takt plan';rm.getCell('B2').font={bold:true,size:20};
+ rm.getCell('B3').value=S.project.name+'  ·  data date '+fmtL(dd)+'  ·  exported '+fmtL(todayD());rm.getCell('B3').font={color:{argb:XC.calcF}};
+ let r=5;const H=t=>{rm.getCell('B'+r).value=t;rm.getCell('B'+r).font={bold:true,size:14};r++};
+ H('How to use this file');
+ ['Fill in only the YELLOW cells. Grey cells are worked out by the app and are overwritten when you import.','Use the drop-down arrows where a cell has one (step status, date type, category, outcome, reason).','Type dates as e.g. 15-Dec-26. A planned date you change becomes a Fixed date; set the type back to Calculated to let the takt work it out.','To change the casting sequence, renumber the Seq column (decimals are fine, e.g. 4.5 slots a zone between 4 and 5).','Save the file, then in the app go to Setup & data → Import Excel. Schedule, Constraints and Weekly plan are all read back.','Do not rename the sheets or the column headings in the second header row.']
+  .forEach((t,i)=>{rm.getCell('B'+r).value=(i+1)+'.';rm.getCell('B'+r).alignment={horizontal:'right',vertical:'top'};rm.getCell('C'+r).value=t;rm.getCell('C'+r).alignment={wrapText:true,vertical:'top'};rm.mergeCells(`C${r}:D${r}`);rm.getRow(r).height=32;r++});
+ r++;H('Colour key');
+ const key=[['You fill in',XC.inp,XC.ink,'Input cell: type or pick a value'],['Calculated',XC.calc,XC.calcF,'Worked out by the app: do not edit'],['Fixed date',XC.fixF,XC.fixT,'A planned date you have fixed (type = Fixed)'],['Done / Complete',XC.okF,XC.okT,'Step or zone finished'],['Doing / In progress',XC.wipF,XC.wipT,'Work under way'],['Behind plan / Not done',XC.badF,XC.badT,'Past its planned finish, or a missed commitment'],['Should have started',XC.dueF,XC.dueT,'Planned start passed but nothing started'],['Open constraint',XC.conF,XC.conT,'Must be cleared before the work can go ahead']];
+ key.forEach(([a,f,t,b])=>{const c=rm.getCell('B'+r);c.value=a;c.fill=xfill(f);c.font={bold:true,color:{argb:t}};c.border=box;c.alignment={horizontal:'center'};rm.getCell('C'+r).value=b;r++});
+ r++;H('Sheets');
+ [['Schedule','One row per pour zone in casting order: sequence, planned dates, actual dates and the status of each work step.'],['Constraints','Make-ready log: what must be cleared, by whom and by when. Add new rows at the bottom.'],['Weekly plan','Last Planner weekly commitments and whether they were done. Add rows for new commitments.'],['Steps','The work steps in each zone (reference).'],['Project','Takt time and calendar used (reference).']]
+  .forEach(([a,b])=>{rm.getCell('B'+r).value=a;rm.getCell('B'+r).font={bold:true};rm.getCell('C'+r).value=b;rm.getCell('C'+r).alignment={wrapText:true};rm.mergeCells(`C${r}:D${r}`);rm.getRow(r).height=30;r++});
+ /* ---- Lists (hidden) ---- */
+ const ls=wb.addWorksheet('Lists',{state:'hidden'});
+ ls.getCell('A1').value='Category';CATS.forEach((c,i)=>ls.getCell('A'+(i+2)).value=c);
+ ls.getCell('B1').value='Reason';RNC.forEach((c,i)=>ls.getCell('B'+(i+2)).value=c);
+ ls.getCell('C1').value='Zone';ls.getCell('C2').value='General';S.zones.forEach((z,i)=>ls.getCell('C'+(i+3)).value=zName(z));
+ const catL=`Lists!$A$2:$A$${CATS.length+1}`,rncL=`Lists!$B$2:$B$${RNC.length+1}`,zL=`Lists!$C$2:$C$${N+2}`;
+ /* ---- Schedule ---- */
+ const ws=wb.addWorksheet('Schedule',{properties:{tabColor:{argb:'FF23845B'}},views:[{state:'frozen',xSplit:2,ySplit:R0+1,showGridLines:false}]});
+ const cols=[
+  {h:'Seq',w:7,input:1,group:'Order',align:'center',note:'Casting order. Renumber to change the sequence (decimals allowed).',tip:'Casting order. Renumber to resequence; 4.5 goes between 4 and 5.'},
+  {h:'Zone',w:12,group:'Location',key:1,note:'Level, sector and pour number. Do not edit.'},{h:'Level',w:7,group:'Location',align:'center',key:1},{h:'Deck',w:10,group:'Location'},{h:'Sector',w:8,group:'Location',align:'center'},{h:'Pour',w:6,group:'Location',align:'center'},
+  {h:'Status',w:17,group:'Plan status (app)',align:'center',key:1},{h:'% done',w:8,group:'Plan status (app)',align:'center',fmt:'0%'},{h:'Work days',w:8,group:'Plan status (app)',align:'center'},
+  {h:'Var (wd)',w:8,group:'Plan status (app)',align:'center',note:'Work days early (+) or late (−) against planned end.'},
+  {h:'Planned start',w:15,input:1,group:'Planned dates (fill in)',fmt:DFMT,date:1,note:'Type a date to fix the start. Calculated dates follow the takt.',tip:'Type a date to fix this zone\'s start (type becomes Fixed).'},
+  {h:'Start type',w:12,input:1,group:'Planned dates (fill in)',list:'"Calculated,Fixed"',align:'center',note:'Calculated = from the takt. Fixed = your date is kept.',tip:'Calculated = from takt. Fixed = keep my date.'},
+  {h:'Planned end',w:15,input:1,group:'Planned dates (fill in)',fmt:DFMT,date:1,note:'Type a date to fix the end. Steps stretch to fit.',tip:'Type a date to fix this zone\'s end (type becomes Fixed).'},
+  {h:'End type',w:12,input:1,group:'Planned dates (fill in)',list:'"Calculated,Fixed"',align:'center',tip:'Calculated = from takt. Fixed = keep my date.'},
+  {h:'Actual start',w:15,input:1,group:'Actual on site (fill in)',fmt:DFMT,date:1,tip:'Date work actually started in this zone.'},
+  {h:'Actual finish',w:15,input:1,group:'Actual on site (fill in)',fmt:DFMT,date:1,tip:'Date the final step was completed.'},
+  {h:'Area m2',w:9,input:1,group:'Actual on site (fill in)',align:'center',tip:'Optional slab area in m².'},
+  {h:'Note',w:34,input:1,group:'Actual on site (fill in)',wrap:1,tip:'Any remark for this zone.'},
+  ...S.steps.map(p=>({h:p.code,w:Math.max(8,p.code.length+4),input:1,group:'Work steps: pick To do / Doing / Done',list:'"'+STEPV.join(',')+'"',align:'center',note:p.name,tip:p.name+': pick To do, Doing or Done.'}))];
+ const nc=cols.length,LC=colL(nc-1);
+ ws.mergeCells(`A1:${LC}1`);ws.getCell('A1').value='Schedule · '+S.project.name;ws.getCell('A1').font={bold:true,size:16};ws.getRow(1).height=26;
+ ws.mergeCells(`A2:${LC}2`);ws.getCell('A2').value=`Data date ${fmtL(dd)}  ·  takt ${S.project.takt} work days per zone  ·  YELLOW = fill in, GREY = calculated by the app (leave it), BLUE date = fixed by you`;ws.getCell('A2').font={color:{argb:XC.calcF}};
+ xHead(ws,cols,R0);
+ let lastL=null;
+ S.zones.forEach((z,i)=>{const c=SCH[z.id],rr=D0+i;
+  const V={Seq:i+1,Zone:zName(z),Level:isNaN(+z.level)?z.level:+z.level,Deck:deck(z),Sector:z.sector,Pour:isNaN(+z.pour)?z.pour:+z.pour,'Planned start':xd(c.s),'Start type':z.ps?'Fixed':'Calculated','Planned end':xd(c.e),'End type':z.pe?'Fixed':'Calculated','Work days':wdCount(c.s,c.e),Status:ST_LABEL[zState(z)],'% done':c.pct,'Actual start':z.as?xd(iso2d(z.as)):null,'Actual finish':z.ae?xd(iso2d(z.ae)):null,'Var (wd)':c.var??null,'Area m2':z.area===''||z.area==null?null:+z.area||z.area,Note:z.note||null};S.steps.forEach(p=>V[p.code]=STEPV[z.st[p.id]||0]);
+  const row=xRow(ws,rr,cols,cols.map(c=>V[c.h]));
+  row.getCell(2).font={bold:true,color:{argb:XC.ink}};
+  if(z.level!==lastL){lastL=z.level;row.eachCell({includeEmpty:true},x=>x.border={...box,top:{style:'medium',color:{argb:XC.ink}}})}});
+ const rng=(a,b)=>`${colL(a)}${D0}:${colL(b)}${DL}`,cI=h=>cols.findIndex(c=>c.h===h);
+ const eq=(v,f,t)=>({type:'cellIs',operator:'equal',formulae:['"'+v+'"'],style:{fill:cfill(f),font:{color:{argb:t},bold:true}}});
+ const fx=(ci,ti)=>({ref:rng(ci,ci),rules:[{type:'expression',formulae:[`$${colL(ti)}${D0}="Fixed"`],style:{fill:cfill(XC.fixF),font:{color:{argb:XC.fixT},bold:true}}}]});
+ ws.addConditionalFormatting(fx(cI('Planned start'),cI('Start type')));ws.addConditionalFormatting(fx(cI('Planned end'),cI('End type')));
+ [cI('Start type'),cI('End type')].forEach(ci=>ws.addConditionalFormatting({ref:rng(ci,ci),rules:[eq('Fixed',XC.fixF,XC.fixT)]}));
+ ws.addConditionalFormatting({ref:rng(cI('Status'),cI('Status')),rules:[eq('Complete',XC.okF,XC.okT),eq('In progress',XC.wipF,XC.wipT),eq('Behind plan',XC.badF,XC.badT),eq('Should have started',XC.dueF,XC.dueT)]});
+ ws.addConditionalFormatting({ref:rng(cI('% done'),cI('% done')),rules:[{type:'cellIs',operator:'equal',formulae:['1'],style:{fill:cfill(XC.okF),font:{color:{argb:XC.okT},bold:true}}},{type:'cellIs',operator:'greaterThan',formulae:['0'],style:{fill:cfill(XC.wipF),font:{color:{argb:XC.wipT}}}}]});
+ ws.addConditionalFormatting({ref:rng(cI('Var (wd)'),cI('Var (wd)')),rules:[{type:'cellIs',operator:'lessThan',formulae:['0'],style:{font:{color:{argb:XC.badT},bold:true}}},{type:'cellIs',operator:'greaterThan',formulae:['0'],style:{font:{color:{argb:XC.okT},bold:true}}}]});
+ const s0=cI(S.steps[0].code);ws.addConditionalFormatting({ref:rng(s0,nc-1),rules:[eq('Done',XC.okF,XC.okT),eq('Doing',XC.wipF,XC.wipT)]});
+ ws.autoFilter={from:{row:R0+1,column:1},to:{row:DL,column:nc}};
+ // step colour stripe on group header cells
+ S.steps.forEach((p,j)=>{const x=ws.getCell(R0+1,s0+1+j);x.border={...box,top:{style:'thick',color:{argb:'FF'+p.color.slice(1).toUpperCase()}}}});
+ /* ---- Constraints ---- */
+ const BL=30;
+ const cs=wb.addWorksheet('Constraints',{properties:{tabColor:{argb:'FF7B4FC4'}},views:[{state:'frozen',ySplit:R0+1,showGridLines:false}]});
+ const ccols=[{h:'Zone',w:14,input:1,group:'Constraint (fill in)',list:zL,tip:'Pick the zone, or General.'},{h:'Category',w:34,input:1,group:'Constraint (fill in)',list:catL,tip:'Pick the type of constraint.'},{h:'Constraint',w:50,input:1,group:'Constraint (fill in)',wrap:1,tip:'What must be cleared before the work can go ahead.'},{h:'Owner',w:18,input:1,group:'Constraint (fill in)',tip:'Who will clear it.'},{h:'Need by',w:15,input:1,group:'Constraint (fill in)',fmt:DFMT,date:1,tip:'Date it must be cleared.'},{h:'Status',w:10,input:1,group:'Constraint (fill in)',list:'"Open,Closed"',align:'center',tip:'Open or Closed.'},{h:'Closed',w:15,input:1,group:'Constraint (fill in)',fmt:DFMT,date:1,tip:'Date it was cleared.'}];
+ cs.mergeCells('A1:G1');cs.getCell('A1').value='Constraint log · make-ready';cs.getCell('A1').font={bold:true,size:16};
+ cs.mergeCells('A2:G2');cs.getCell('A2').value=`Add new constraints in the empty yellow rows. Red date = open and past its need-by date.`;cs.getCell('A2').font={color:{argb:XC.calcF}};
+ xHead(cs,ccols,R0);
+ const cr=[...S.cons].sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+ cr.forEach((c,i)=>xRow(cs,D0+i,ccols,[zById(c.zid)?zName(zById(c.zid)):'General',c.cat,c.desc,c.owner||null,c.due?xd(iso2d(c.due)):null,c.status==='open'?'Open':'Closed',c.closed?xd(iso2d(c.closed)):null]));
+ for(let i=0;i<BL;i++)xRow(cs,D0+cr.length+i,ccols,[]);
+ const cEnd=D0+cr.length+BL-1;
+ cs.addConditionalFormatting({ref:`F${D0}:F${cEnd}`,rules:[eq('Open',XC.conF,XC.conT),eq('Closed',XC.okF,XC.okT)]});
+ cs.addConditionalFormatting({ref:`E${D0}:E${cEnd}`,rules:[{type:'expression',formulae:[`AND($F${D0}="Open",$E${D0}<>"",$E${D0}<TODAY())`],style:{fill:cfill(XC.badF),font:{color:{argb:XC.badT},bold:true}}}]});
+ /* ---- Weekly plan ---- */
+ const wp=wb.addWorksheet('Weekly plan',{properties:{tabColor:{argb:'FF2F6FD0'}},views:[{state:'frozen',ySplit:R0+1,showGridLines:false}]});
+ const wcols=[{h:'Week',w:15,input:1,group:'Commitment (fill in)',fmt:DFMT,date:1,tip:'Monday of the week.'},{h:'Zone',w:14,input:1,group:'Commitment (fill in)',list:zL,tip:'Pick the zone committed.'},{h:'Who',w:20,input:1,group:'Commitment (fill in)',tip:'Crew or foreman who committed.'},{h:'Outcome',w:12,input:1,group:'Result (fill in at week end)',list:'"Done,Not done"',align:'center',tip:'Done or Not done.'},{h:'Reason',w:34,input:1,group:'Result (fill in at week end)',list:rncL,tip:'If Not done: pick the reason.'}];
+ wp.mergeCells('A1:E1');wp.getCell('A1').value='Weekly work plan · Last Planner';wp.getCell('A1').font={bold:true,size:16};
+ wp.mergeCells('A2:E2');wp.getCell('A2').value='Add commitments in the empty yellow rows. At week end mark the outcome; give a reason for anything not done.';wp.getCell('A2').font={color:{argb:XC.calcF}};
+ xHead(wp,wcols,R0);
+ const wl=[];Object.entries(S.wwp).sort().forEach(([k,l])=>l.forEach(x=>{const z=zById(x.zid);if(z)wl.push([xd(iso2d(k)),zName(z),x.owner||null,x.st==='c'?'Done':x.st==='n'?'Not done':null,x.rnc||null])}));
+ let pk=null;wl.forEach((v,i)=>{const row=xRow(wp,D0+i,wcols,v);const k=+v[0];if(pk!==null&&k!==pk)row.eachCell({includeEmpty:true},x=>x.border={...box,top:{style:'medium',color:{argb:XC.ink}}});pk=k});
+ for(let i=0;i<BL;i++)xRow(wp,D0+wl.length+i,wcols,[]);
+ const wEnd=D0+wl.length+BL-1;
+ wp.addConditionalFormatting({ref:`D${D0}:D${wEnd}`,rules:[eq('Done',XC.okF,XC.okT),eq('Not done',XC.badF,XC.badT)]});
+ wp.addConditionalFormatting({ref:`E${D0}:E${wEnd}`,rules:[{type:'expression',formulae:[`AND($D${D0}="Not done",$E${D0}="")`],style:{fill:cfill(XC.dueF)}}]});
+ /* ---- Steps & Project (reference) ---- */
+ const st=wb.addWorksheet('Steps',{views:[{showGridLines:false}]});
+ const scols=[{h:'Colour',w:8,group:'Work steps (reference)'},{h:'Code',w:8,group:'Work steps (reference)',key:1},{h:'Step',w:30,group:'Work steps (reference)',key:1},{h:'Offset (wd)',w:12,group:'Work steps (reference)',align:'center'},{h:'Duration (wd)',w:13,group:'Work steps (reference)',align:'center'}];
+ st.getCell('A1').value='Work steps in each zone · change these in the app (Setup & data)';st.getCell('A1').font={bold:true,size:14};
+ xHead(st,scols,3);S.steps.forEach((p,i)=>{const row=xRow(st,5+i,scols,['',p.code,p.name,p.off,p.dur]);row.getCell(1).fill=xfill('FF'+p.color.slice(1).toUpperCase())});
+ const pj=wb.addWorksheet('Project',{views:[{showGridLines:false}]});
+ const pcols=[{h:'Item',w:24,group:'Project (reference)',key:1},{h:'Value',w:44,group:'Project (reference)'}];
+ pj.getCell('A1').value='Takt and calendar · change these in the app';pj.getCell('A1').font={bold:true,size:14};
+ xHead(pj,pcols,3);[['Project',S.project.name],['First zone starts',xd(iso2d(S.project.start))],['Takt (work days per zone)',S.project.takt],['Extra lag between levels (wd)',S.project.lvlLag||0],['Working days',S.project.wd.map(i=>WD[i]).join(', ')],['Holidays',S.project.hol.join(', ')],['Data date',xd(dd)],['Exported',xd(todayD())]]
+  .forEach((v,i)=>{const row=xRow(pj,5+i,pcols,v);if(v[1] instanceof Date)row.getCell(2).numFmt=DFMT;row.getCell(2).alignment={horizontal:'left'}});
+ wb.views=[{activeTab:wb.worksheets.indexOf(ws)}];
+ // Lists last in tab order is fine; keep Read me first, Schedule active
+ const buf=await wb.xlsx.writeBuffer();download('Takt plan concrete levelling '+stamp()+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}catch(e){console.error(e);toast(e.message)}}
+function xRows(X,ws,must){if(!ws)return null;const a=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});const hi=a.findIndex(r=>r&&must.every(m=>r.includes(m)));if(hi<0)return null;
+ const h=a[hi];return a.slice(hi+1).map(r=>{const o={};h.forEach((k,i)=>{if(k!=null)o[String(k).trim()]=r[i]});return o})}
+const toIso=v=>{if(v==null||v==='')return null;if(v instanceof Date)return d2iso(Math.round(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())/864e5));if(typeof v==='number')return v>30000?d2iso(Math.round(v)-25569):null;const s=String(v).trim();if(!s)return null;if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(0,10);if(/^\d+(\.\d+)?$/.test(s)&&+s>30000)return d2iso(Math.round(+s)-25569);const m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return `${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`}const m2=s.match(/(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s](\d{2,4})/);if(m2){const mo=MON.findIndex(x=>x.toLowerCase()===m2[2].toLowerCase());if(mo>=0){const y=+m2[3]<100?2000+ +m2[3]:+m2[3];return d2iso(Math.round(Date.UTC(y,mo,+m2[1])/864e5))}}return null};
+const stepVal=v=>{if(v==null||v==='')return 0;const s=String(v).trim().toLowerCase();if(s==='done'||s==='complete'||+s>=1)return 2;if(s==='doing'||s.startsWith('in prog')||(+s>0&&+s<1))return 1;return 0};
+async function xlsxIn(file){try{const X=await needXLSX();const wb=X.read(await file.arrayBuffer(),{cellDates:false});
+ const rows=xRows(X,wb.Sheets.Schedule||wb.Sheets[wb.SheetNames[0]],['Zone'])||xRows(X,wb.Sheets.Schedule||wb.Sheets[wb.SheetNames[0]],['Level','Sector']);
+ if(!rows)throw new Error('No Schedule sheet with a Zone column found');
  snap();let upd=0,add=0;const order=[];
- rows.forEach(r=>{let z=S.zones.find(x=>zName(x)===r.Zone||(String(x.level)===String(r.Level)&&x.sector===r.Sector&&String(x.pour)===String(r.Pour)));
-  if(!z){if(!r.Level||!r.Sector)return;z={id:nid('z'),level:String(r.Level),sector:String(r.Sector),pour:String(r.Pour||1),area:'',ps:null,pe:null,as:null,ae:null,st:{},note:''};S.zones.push(z);add++}else upd++;
-  const hasType='Start type' in r;
-  z.ps=hasType?(/fix|man/i.test(r['Start type'])?toIso(r['Planned start']):null):toIso(r['Planned start']);
-  z.pe=hasType?(/fix|man/i.test(r['End type'])?toIso(r['Planned end']):null):toIso(r['Planned end']);
-  if('Actual start' in r)z.as=toIso(r['Actual start']);if('Actual finish' in r)z.ae=toIso(r['Actual finish']);if(r['Area m2']!=null)z.area=r['Area m2'];if(r.Note!=null)z.note=r.Note;
-  S.steps.forEach(p=>{if(p.code in r){const v=parseFloat(r[p.code]);z.st[p.id]=v>=1?2:v>0?1:0}});
+ rows.forEach(r=>{if(!r.Zone&&!r.Level)return;let z=S.zones.find(x=>zName(x)===r.Zone||(String(x.level)===String(r.Level)&&x.sector===r.Sector&&String(x.pour)===String(r.Pour)));
+  if(!z){if(r.Level==null||!r.Sector)return;z={id:nid('z'),level:String(r.Level),sector:String(r.Sector),pour:String(r.Pour||1),area:'',ps:null,pe:null,as:null,ae:null,st:{},note:''};S.zones.push(z);add++}else upd++;
+  const c=SCH[z.id],fix=(val,type,auto)=>{const d=toIso(val);if(!d)return null;if('Start type' in r&&/fix|man/i.test(type||''))return d;if(c&&d===d2iso(auto))return null;return d};
+  if('Planned start' in r)z.ps=fix(r['Planned start'],r['Start type'],c?c.auto:null);
+  if('Planned end' in r)z.pe=fix(r['Planned end'],r['End type'],c?c.autoE:null);
+  if('Actual start' in r)z.as=toIso(r['Actual start']);if('Actual finish' in r)z.ae=toIso(r['Actual finish']);if('Area m2' in r)z.area=r['Area m2']??'';if('Note' in r)z.note=r.Note??'';
+  S.steps.forEach(p=>{if(p.code in r)z.st[p.id]=stepVal(r[p.code])});
   order.push({z,seq:parseFloat(r.Seq)})});
  const seqd=order.filter(o=>!isNaN(o.seq)).sort((a,b)=>a.seq-b.seq).map(o=>o.z);if(seqd.length){S.zones=[...seqd,...S.zones.filter(z=>!seqd.includes(z))]}
- S.sample=false;commit(`Imported: ${upd} zones updated, ${add} added`)}catch(e){toast(e.message)}}
+ const zByName=n=>S.zones.find(z=>zName(z)===String(n||'').trim());
+ const cr=xRows(X,wb.Sheets.Constraints,['Constraint','Status']);let nc=null;
+ if(cr){const old=S.cons;S.cons=cr.filter(r=>r.Constraint).map(r=>{const z=zByName(r.Zone),zid=z?z.id:'',o=old.find(c=>c.zid===zid&&c.desc===String(r.Constraint));const status=/clos/i.test(r.Status||'')?'closed':'open';
+  return {id:o?o.id:nid('c'),zid,cat:r.Category||CATS[CATS.length-1],desc:String(r.Constraint),owner:r.Owner||'',due:toIso(r['Need by'])||'',status,created:o?o.created:d2iso(DD()),closed:status==='closed'?(toIso(r.Closed)||d2iso(DD())):''}});nc=S.cons.length}
+ const wr=xRows(X,wb.Sheets['Weekly plan'],['Week','Zone']);let nw=null;
+ if(wr){const old=Object.values(S.wwp).flat(),W={};nw=0;wr.forEach(r=>{const z=zByName(r.Zone),d=toIso(r.Week);if(!z||!d)return;const k=d2iso(monday(iso2d(d)));const st=/not/i.test(r.Outcome||'')?'n':/done/i.test(r.Outcome||'')?'c':'';
+  const o=old.find(x=>x.zid===z.id&&!(W[k]||[]).includes(x));(W[k]=W[k]||[]).push({id:o?o.id:nid('w'),zid:z.id,owner:r.Who||'',st,rnc:st==='n'?(r.Reason||''):''});nw++});S.wwp=W}
+ S.sample=false;commit(`Imported: ${upd} zones updated, ${add} added`+(nc!=null?`, ${nc} constraints`:'')+(nw!=null?`, ${nw} commitments`:''))}catch(e){console.error(e);toast(e.message)}}
 function jsonOut(){download('Takt plan backup '+stamp()+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}))}
 async function jsonIn(file){try{const o=JSON.parse(await file.text());if(!o.zones||!o.steps)throw 0;snap();S=o;NID=o.nid||NID+500;commit('Backup restored')}catch(e){toast('That file is not a planner backup')}}
 
